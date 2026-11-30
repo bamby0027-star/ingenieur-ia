@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Cap Ingénieur IA : organiser ses études, tenir son planning et avancer chaque jour vers le métier d'ingénieure en intelligence artificielle.">
+  <meta name="theme-color" content="#f1f4f0" id="theme-color">
+  <title>Cap Ingénieur IA</title>
+  <script>
+    (function () {
+      var theme = null;
+      try {
+        var raw = localStorage.getItem('cap-ingenieur-ia.data');
+        if (raw) {
+          var data = JSON.parse(raw);
+          if (data && data.settings && (data.settings.theme === 'light' || data.settings.theme === 'dark')) {
+            theme = data.settings.theme;
+          }
+        }
+      } catch (error) {}
+      if (!theme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        theme = 'dark';
+      }
+      if (theme) {
+        document.documentElement.setAttribute('data-theme', theme);
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Aller au contenu</a>
+
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#aujourdhui" aria-label="Cap Ingénieur IA, revenir à aujourd'hui">
+        <span class="brand-mark" aria-hidden="true">CI</span>
+        <span class="brand-text">
+          <strong>Cap Ingénieur IA</strong>
+          <small>Ingénieure en construction</small>
+        </span>
+      </a>
+
+      <nav class="nav nav--desktop" aria-label="Navigation principale">
+        <a class="nav-link" href="#aujourdhui" data-route="aujourdhui" data-nav>
+          <svg class="icon" aria-hidden="true"><use href="#i-today"></use></svg>
+          <span>Aujourd'hui</span>
+        </a>
+        <a class="nav-link" href="#planning" data-route="planning" data-nav>
+          <svg class="icon" aria-hidden="true"><use href="#i-schedule"></use></svg>
+          <span>Emploi du temps</span>
+        </a>
+        <a class="nav-link" href="#focus" data-route="focus" data-nav>
+          <svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg>
+          <span>Focus</span>
+        </a>
+        <a class="nav-link" href="#feuille-de-route" data-route="feuille-de-route" data-nav>
+          <svg class="icon" aria-hidden="true"><use href="#i-roadmap"></use></svg>
+          <span>Feuille de route</span>
+        </a>
+        <a class="nav-link" href="#progres" data-route="progres" data-nav>
+          <svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>
+          <span>Progrès</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-foot">
+        <p class="local-badge">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"></use></svg>
+          <span>100 % local</span>
+        </p>
+        <p class="sidebar-note">Tes données restent dans ce navigateur, sur cet appareil.</p>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="topbar">
+        <a class="topbar-brand" href="#aujourdhui" aria-label="Cap Ingénieur IA, accueil">
+          <span class="brand-mark brand-mark--small" aria-hidden="true">CI</span>
+          <strong>Cap Ingénieur IA</strong>
+        </a>
+        <div class="topbar-meta">
+          <span class="topbar-date" id="topbar-date"></span>
+          <a class="focus-pill" id="focus-pill" href="#focus" aria-label="Session de concentration en cours" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg>
+            <span id="focus-pill-time">25:00</span>
+          </a>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Passer en mode sombre" title="Changer de thème">
+            <svg class="icon icon-moon" aria-hidden="true"><use href="#i-moon"></use></svg>
+            <svg class="icon icon-sun" aria-hidden="true"><use href="#i-sun"></use></svg>
+            <span class="theme-toggle-label">Thème</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main-content">
+        <div class="global-warning" id="storage-warning" role="alert" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+          <p><strong>La sauvegarde locale est indisponible.</strong> Tes données ne seront pas conservées après fermeture. Autorise le stockage local ou utilise un navigateur récent.</p>
+        </div>
+
+        <noscript>
+          <div class="global-warning">
+            <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+            <p><strong>JavaScript est désactivé.</strong> Active JavaScript pour utiliser Cap Ingénieur IA.</p>
+          </div>
+        </noscript>
+
+        <section class="screen" id="screen-today" data-screen="today" aria-labelledby="today-title">
+          <header class="screen-header">
+            <div>
+              <p class="eyebrow">Ton cap, jour après jour</p>
+              <h1 id="today-title" tabindex="-1">Aujourd'hui</h1>
+              <p class="today-date">
+                <span id="today-date"></span>
+                <span class="chip chip--accent" id="week-chip"></span>
+                <span class="chip chip--strict" id="today-strict-chip" hidden>Mode strict</span>
+              </p>
+            </div>
+          </header>
+
+          <div class="today-grid">
+            <section class="card now-card" aria-labelledby="now-card-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Emploi du temps</p>
+                  <h2 id="now-card-title">Maintenant et ensuite</h2>
+                </div>
+                <a class="link-button" id="today-open-planning" href="#planning">Voir le planning</a>
+              </div>
+              <div class="now-grid">
+                <div class="now-panel">
+                  <div class="now-panel-head">
+                    <p class="now-label">Bloc en cours</p>
+                    <span class="status-badge" id="now-status" hidden></span>
+                  </div>
+                  <h3 class="now-subject" id="now-subject">Aucun bloc en cours</h3>
+                  <p class="now-time" id="now-time"></p>
+                  <div class="now-countdown" id="now-countdown" hidden>
+                    <span class="now-countdown-value" id="now-countdown-value">00:00</span>
+                    <span class="now-countdown-label">restantes</span>
+                  </div>
+                  <p class="now-note" id="now-note"></p>
+                  <div class="now-actions" id="now-actions"></div>
+                </div>
+                <div class="next-panel">
+                  <p class="now-label">Prochain bloc</p>
+                  <h3 class="now-subject" id="next-subject">Aucun bloc planifié</h3>
+                  <p class="now-time" id="next-time"></p>
+                  <p class="next-countdown" id="next-countdown"></p>
+                </div>
+              </div>
+
+              <details class="today-blocks" id="today-blocks-details">
+                <summary>
+                  <span>Blocs d'aujourd'hui</span>
+                  <span class="today-blocks-summary" id="today-blocks-summary">0 bloc</span>
+                </summary>
+                <div class="today-block-list" id="today-block-list"></div>
+                <p class="today-block-empty" id="today-block-empty" hidden>Aucun bloc planifié aujourd'hui.</p>
+              </details>
+            </section>
+
+            <section class="card priorities-card" aria-labelledby="priorities-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Priorités</p>
+                  <h2 id="priorities-title">Mes 3 priorités du jour</h2>
+                </div>
+                <span class="chip" id="priorities-count">0 / 3</span>
+              </div>
+              <div class="priority-slots" id="priority-slots"></div>
+              <p class="field-hint" id="priority-hint">Coche « Priorité du jour » dans le formulaire ou clique sur l'étoile d'une tâche.</p>
+              <div class="yesterday-priorities" id="yesterday-priorities" hidden></div>
+            </section>
+
+            <section class="card tasks-card" aria-labelledby="tasks-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Tâches</p>
+                  <h2 id="tasks-title">Mes tâches du jour</h2>
+                </div>
+                <span class="chip" id="tasks-count">0 / 6</span>
+              </div>
+
+              <div class="limit-banner" id="task-limit-banner" role="status" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+                <p><strong>Limite de 6 tâches atteinte.</strong> Concentre-toi sur ces tâches, ou supprime-en une pour la remplacer.</p>
+              </div>
+
+              <div class="strict-task-banner" id="strict-task-banner" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+                <p><strong>Mode strict actif.</strong> Une tâche ne peut plus être supprimée. Termine-la ou reporte-la avec une raison. Après 2 reports, elle devra être découpée en sous-tâches.</p>
+              </div>
+
+              <form class="task-form" id="task-form" novalidate>
+                <div class="task-form-head">
+                  <h3 id="task-form-heading">Ajouter une tâche</h3>
+                  <button class="link-button" id="task-cancel-edit" type="button" hidden>Annuler la modification</button>
+                </div>
+
+                <div class="form-field">
+                  <label for="task-title">Titre de la tâche</label>
+                  <input id="task-title" name="title" type="text" maxlength="120" autocomplete="off" required placeholder="Ex. : Revoir les listes Python">
+                </div>
+
+                <div class="task-form-grid">
+                  <div class="form-field">
+                    <label for="task-category">Catégorie</label>
+                    <select id="task-category" name="category">
+                      <option value="study">Étude</option>
+                      <option value="learn">À apprendre</option>
+                      <option value="project">Projet</option>
+                      <option value="other">Autre</option>
+                    </select>
+                  </div>
+                  <div class="form-field">
+                    <label for="task-duration">Durée estimée</label>
+                    <div class="input-suffix">
+                      <input id="task-duration" name="duration" type="number" min="5" max="600" step="5" inputmode="numeric" required value="25" aria-describedby="task-duration-hint">
+                      <span>min</span>
+                    </div>
+                    <span class="sr-only" id="task-duration-hint">Entre 5 et 600 minutes.</span>
+                  </div>
+                  <div class="form-field form-field--check">
+                    <label class="checkbox-label" for="task-priority">
+                      <input id="task-priority" type="checkbox" aria-describedby="task-priority-hint">
+                      <span>Priorité du jour</span>
+                    </label>
+                    <span class="field-hint" id="task-priority-hint">0 / 3 priorités</span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label for="task-first-action">Première petite action</label>
+                  <input id="task-first-action" name="firstAction" type="text" maxlength="200" autocomplete="off" required aria-describedby="task-first-action-hint" placeholder="Ex. : ouvrir le cours et écrire le titre">
+                  <span class="field-hint" id="task-first-action-hint">Obligatoire : la plus petite étape pour démarrer sans réfléchir.</span>
+                </div>
+
+                <p class="form-error" id="task-form-error" role="alert" hidden></p>
+
+                <div class="form-actions">
+                  <button class="btn btn--primary" id="task-submit" type="submit">Ajouter la tâche</button>
+                  <span class="form-count" id="task-form-count">0 / 6 tâches aujourd'hui</span>
+                </div>
+              </form>
+
+              <div class="tasks-list-head">
+                <h3>Liste du jour</h3>
+                <span>Priorités en premier</span>
+              </div>
+
+              <div class="task-list" id="task-list"></div>
+
+              <div class="empty-state" id="task-empty">
+                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+                <p class="empty-title">Aucune tâche pour aujourd'hui</p>
+                <p class="empty-note">Ajoute ta première tâche ci-dessus avec une action simple pour démarrer.</p>
+              </div>
+
+              <p class="sr-only" id="task-live-status" role="status" aria-live="polite"></p>
+            </section>
+
+            <section class="card progress-card" aria-labelledby="day-progress-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Progression</p>
+                  <h2 id="day-progress-title">Ma journée</h2>
+                </div>
+                <span class="progress-percent" id="day-progress-percent">0 %</span>
+              </div>
+              <div class="progress-track" id="day-progress" role="progressbar" aria-labelledby="day-progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Aucune tâche pour le moment">
+                <span class="progress-fill" id="day-progress-fill"></span>
+              </div>
+              <div class="progress-stats">
+                <div class="progress-stat">
+                  <strong id="summary-tasks">0 / 0</strong>
+                  <span>tâches terminées</span>
+                </div>
+                <div class="progress-stat">
+                  <strong id="summary-priorities">0 / 0</strong>
+                  <span>priorités terminées</span>
+                </div>
+                <div class="progress-stat">
+                  <strong id="summary-remaining">0 min</strong>
+                  <span>temps restant estimé</span>
+                </div>
+              </div>
+            </section>
+
+            <section class="card why-card" aria-labelledby="why-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Mon pourquoi</p>
+                  <h2 id="why-title">Pourquoi je veux devenir ingénieure IA</h2>
+                </div>
+                <span class="chip chip--optional">Affiché chaque jour</span>
+              </div>
+              <label class="sr-only" for="why-input">Pourquoi je veux devenir ingénieure IA</label>
+              <textarea class="why-input" id="why-input" rows="3" maxlength="500" placeholder="Écris ici la raison qui compte le plus pour toi. Elle restera affichée pour te rappeler ton objectif."></textarea>
+              <p class="field-hint"><span id="why-count">0</span> / 500 caractères · enregistrement automatique</p>
+            </section>
+
+            <aside class="card rules-card" aria-labelledby="rules-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Le cadre</p>
+                  <h2 id="rules-title">Avancer sans te disperser</h2>
+                </div>
+              </div>
+              <ul class="rule-list">
+                <li>
+                  <span class="rule-key">3</span>
+                  <span class="rule-copy"><strong>priorités maximum</strong><span>Choisis l'essentiel, pas tout.</span></span>
+                </li>
+                <li>
+                  <span class="rule-key">6</span>
+                  <span class="rule-copy"><strong>tâches maximum</strong><span>Une journée qui reste réaliste.</span></span>
+                </li>
+                <li>
+                  <span class="rule-key">80 %</span>
+                  <span class="rule-copy"><strong>de blocs faits</strong><span>Pour valider une journée réussie.</span></span>
+                </li>
+                <li>
+                  <span class="rule-key">1</span>
+                  <span class="rule-copy"><strong>jour de repos</strong><span>Choisi librement, sans casser la série.</span></span>
+                </li>
+              </ul>
+            </aside>
+
+            <section class="card strict-card" aria-labelledby="strict-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Cadre</p>
+                  <h2 id="strict-title">Mode strict</h2>
+                </div>
+                <span class="status-badge status-planned" id="strict-status-badge">Désactivé</span>
+              </div>
+              <p class="strict-copy" id="strict-description">Le mode strict ajoute un cadre ferme : les tâches ne peuvent plus être supprimées, les reports demandent une raison et le planning du jour ne change plus.</p>
+
+              <div class="strict-pending" id="strict-pending" hidden>
+                <p><strong>Désactivation prévue : <span id="strict-pending-date"></span>.</strong></p>
+                <p id="strict-pending-reason"></p>
+                <button class="link-button" id="strict-cancel-disable" type="button">Annuler la demande de désactivation</button>
+              </div>
+
+              <div class="form-actions">
+                <button class="btn btn--primary" id="strict-enable" type="button">Activer le mode strict</button>
+                <button class="btn btn--soft" id="strict-disable" type="button" hidden>Demander la désactivation</button>
+              </div>
+              <p class="field-hint">La désactivation demande une raison écrite et ne prend effet que le lendemain.</p>
+            </section>
+
+            <section class="card review-card" aria-labelledby="review-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Bilan</p>
+                  <h2 id="review-title">Bilan du soir</h2>
+                </div>
+                <span class="chip" id="review-status-chip">À remplir</span>
+              </div>
+              <p class="review-copy">Ferme la journée en douceur : note ce que tu as appris, ce qui t'a bloquée, puis prépare tes trois priorités de demain.</p>
+
+              <form class="review-form" id="review-form" novalidate>
+                <div class="review-grid">
+                  <div class="form-field">
+                    <label for="review-learned">Ce que j'ai appris</label>
+                    <textarea id="review-learned" rows="3" maxlength="1000" placeholder="Une notion, une méthode, une petite victoire…"></textarea>
+                  </div>
+                  <div class="form-field">
+                    <label for="review-blocked">Ce qui m'a bloquée</label>
+                    <textarea id="review-blocked" rows="3" maxlength="1000" placeholder="Un obstacle, une question, une difficulté…"></textarea>
+                  </div>
+                </div>
+
+                <fieldset class="review-priorities">
+                  <legend>Mes 3 priorités pour demain</legend>
+                  <div class="review-priority-grid">
+                    <label class="review-priority"><span>1</span><input id="review-priority-1" type="text" maxlength="120" placeholder="Priorité 1" aria-label="Priorité 1 pour demain"></label>
+                    <label class="review-priority"><span>2</span><input id="review-priority-2" type="text" maxlength="120" placeholder="Priorité 2" aria-label="Priorité 2 pour demain"></label>
+                    <label class="review-priority"><span>3</span><input id="review-priority-3" type="text" maxlength="120" placeholder="Priorité 3" aria-label="Priorité 3 pour demain"></label>
+                  </div>
+                </fieldset>
+
+                <div class="form-actions">
+                  <button class="btn btn--primary" type="submit">Enregistrer le bilan</button>
+                  <span class="field-hint" id="review-saved-hint"></span>
+                </div>
+              </form>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-schedule" data-screen="schedule" aria-labelledby="schedule-title" hidden>
+          <header class="screen-header">
+            <div>
+              <p class="eyebrow">Le cadre de la semaine</p>
+              <h1 id="schedule-title" tabindex="-1">Emploi du temps</h1>
+              <p class="screen-subtitle">Des blocs précis pour protéger tes créneaux d'étude.</p>
+            </div>
+          </header>
+          <div class="planning-layout">
+            <section class="card planning-card" aria-labelledby="planning-day-title">
+              <div class="week-tabs" id="week-tabs" role="group" aria-label="Choisir un jour de la semaine">
+                <button class="week-tab" type="button" data-weekday="1" aria-pressed="false" aria-label="Lundi">
+                  <span>Lun.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="2" aria-pressed="false" aria-label="Mardi">
+                  <span>Mar.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="3" aria-pressed="false" aria-label="Mercredi">
+                  <span>Mer.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="4" aria-pressed="false" aria-label="Jeudi">
+                  <span>Jeu.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="5" aria-pressed="false" aria-label="Vendredi">
+                  <span>Ven.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="6" aria-pressed="false" aria-label="Samedi">
+                  <span>Sam.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+                <button class="week-tab" type="button" data-weekday="0" aria-pressed="false" aria-label="Dimanche">
+                  <span>Dim.</span>
+                  <small class="week-tab-count">0</small>
+                </button>
+              </div>
+
+              <div class="strict-banner" id="planning-strict-banner" hidden>
+                <svg class="icon" aria-hidden="true"><use href="#i-warning"></use></svg>
+                <p><strong>Mode strict actif.</strong> Les modifications du planning s'appliquent à partir de demain. Le planning d'aujourd'hui reste figé sur l'écran Aujourd'hui.</p>
+              </div>
+
+              <div class="planning-day-head">
+                <div>
+                  <p class="card-kicker">Journée</p>
+                  <h2 id="planning-day-title">Lundi</h2>
+                  <p class="planning-day-date" id="planning-day-date"></p>
+                </div>
+                <div class="planning-day-meta">
+                  <span class="chip chip--accent" id="planning-today-chip" hidden>Aujourd'hui</span>
+                  <span class="chip" id="planning-day-count">0 bloc</span>
+                  <button class="btn btn--primary btn--small" id="planning-add-button" type="button">Ajouter un bloc</button>
+                </div>
+              </div>
+
+              <div class="planning-form-wrap" id="block-form-wrap" hidden>
+                <form class="block-form" id="block-form" novalidate>
+                  <div class="task-form-head">
+                    <div>
+                      <h3 id="block-form-heading">Ajouter un bloc</h3>
+                      <p class="field-hint" id="block-form-day"></p>
+                    </div>
+                    <button class="link-button" id="block-cancel" type="button">Annuler</button>
+                  </div>
+
+                  <div class="form-field">
+                    <label for="block-subject">Matière ou activité</label>
+                    <input id="block-subject" name="subject" type="text" maxlength="80" autocomplete="off" required placeholder="Ex. : Python et machine learning">
+                  </div>
+
+                  <div class="block-time-grid">
+                    <div class="form-field">
+                      <label for="block-start">Début</label>
+                      <input id="block-start" name="start" type="time" step="300" required value="09:00">
+                    </div>
+                    <div class="form-field">
+                      <label for="block-end">Fin</label>
+                      <input id="block-end" name="end" type="time" step="300" required value="10:00">
+                    </div>
+                  </div>
+
+                  <p class="field-hint">Rien après 22:00. Les espaces libres entre les blocs sont tes pauses.</p>
+                  <p class="form-error" id="block-form-error" role="alert" hidden></p>
+
+                  <div class="form-actions">
+                    <button class="btn btn--primary" id="block-submit" type="submit">Ajouter le bloc</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="planning-blocks" id="planning-blocks"></div>
+
+              <div class="empty-state" id="planning-empty" hidden>
+                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-schedule"></use></svg></span>
+                <p class="empty-title">Aucun bloc pour ce jour</p>
+                <p class="empty-note">Ajoute un créneau avec le bouton ci-dessus, ou profite d'une pause.</p>
+              </div>
+            </section>
+
+            <aside class="planning-side">
+              <section class="card export-card" aria-labelledby="export-title">
+                <div class="card-head">
+                  <div>
+                    <p class="card-kicker">Rappels</p>
+                    <h2 id="export-title">Google Agenda et téléphone</h2>
+                  </div>
+                  <span class="chip chip--optional">.ics</span>
+                </div>
+                <p class="export-copy">Pour des rappels fiables même quand l'application est fermée, exporte ton planning puis importe le fichier dans Google Agenda. Réexporte-le après une modification.</p>
+                <button class="btn btn--primary export-button" id="planning-export" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#i-download"></use></svg>
+                  Exporter le planning (.ics)
+                </button>
+                <p class="field-hint" id="export-hint">Rappel 10 minutes avant, répété chaque semaine.</p>
+                <p class="limit-note export-limit">
+                  <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+                  <span>Les alertes internes ne fonctionnent que si l'application est ouverte.</span>
+                </p>
+              </section>
+
+              <section class="card" aria-labelledby="planning-rules-title">
+                <div class="card-head">
+                  <div>
+                    <p class="card-kicker">Le cadre</p>
+                    <h2 id="planning-rules-title">Un planning respirable</h2>
+                  </div>
+                </div>
+                <ul class="rule-list">
+                  <li>
+                    <span class="rule-key">22 h</span>
+                    <span class="rule-copy"><strong>fin des blocs</strong><span>Aucun créneau ne se termine après 22:00.</span></span>
+                  </li>
+                  <li>
+                    <span class="rule-key">Pause</span>
+                    <span class="rule-copy"><strong>les espaces libres</strong><span>Ils sont prévus pour souffler.</span></span>
+                  </li>
+                  <li>
+                    <span class="rule-key">1</span>
+                    <span class="rule-copy"><strong>modification à la fois</strong><span>Ajoute, modifie ou supprime un bloc.</span></span>
+                  </li>
+                </ul>
+              </section>
+            </aside>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-focus" data-screen="focus" aria-labelledby="focus-title" hidden>
+          <header class="screen-header">
+            <div>
+              <p class="eyebrow">Concentration profonde</p>
+              <h1 id="focus-title" tabindex="-1">Focus</h1>
+              <p class="screen-subtitle">Un seul objectif à la fois, sans distraction.</p>
+            </div>
+          </header>
+          <div class="focus-layout">
+            <section class="card focus-timer-card" aria-labelledby="focus-timer-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Minuteur</p>
+                  <h2 id="focus-timer-title">Une chose à la fois</h2>
+                </div>
+                <span class="chip" id="focus-mode-chip">25 / 5</span>
+              </div>
+
+              <div class="focus-setup" id="focus-setup">
+                <fieldset class="focus-mode-picker">
+                  <legend>Choisis ton rythme</legend>
+                  <div class="focus-mode-options">
+                    <label class="focus-mode-option">
+                      <input type="radio" name="focus-mode" value="25" checked>
+                      <span><strong>25 / 5</strong><small>25 min de concentration, 5 min de pause</small></span>
+                    </label>
+                    <label class="focus-mode-option">
+                      <input type="radio" name="focus-mode" value="50">
+                      <span><strong>50 / 10</strong><small>50 min de concentration, 10 min de pause</small></span>
+                    </label>
+                  </div>
+                </fieldset>
+
+                <div class="form-field">
+                  <label for="focus-task-select">Tâche à avancer</label>
+                  <select id="focus-task-select"></select>
+                  <span class="field-hint" id="focus-task-hint">Choisis une tâche du jour.</span>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn--primary" id="focus-start" type="button">Démarrer la concentration</button>
+                  <a class="link-button" id="focus-add-task" href="#aujourdhui" hidden>Ajouter une tâche</a>
+                </div>
+                <p class="field-hint">Le son de fin est activé après un premier clic et si l'application est ouverte.</p>
+              </div>
+
+              <div class="focus-session" id="focus-session" hidden>
+                <div class="focus-session-head">
+                  <span class="status-badge" id="focus-phase-badge">Concentration</span>
+                  <span class="field-hint" id="focus-session-mode">25 / 5</span>
+                </div>
+                <h3 class="focus-task-title" id="focus-task-title"></h3>
+                <p class="focus-task-meta">
+                  <span class="category-chip" id="focus-task-category"></span>
+                  <span id="focus-task-duration"></span>
+                </p>
+                <p class="focus-first-action" id="focus-first-action"></p>
+                <div class="focus-display">
+                  <div class="focus-time" id="focus-time">25:00</div>
+                  <div class="focus-progress" aria-hidden="true"><span id="focus-progress-fill"></span></div>
+                </div>
+                <p class="focus-status" id="focus-status" role="status" aria-live="polite">Prêt.</p>
+                <div class="focus-controls" id="focus-controls"></div>
+              </div>
+
+              <label class="checkbox-label focus-sound-label">
+                <input type="checkbox" id="focus-sound">
+                <span>Son à la fin</span>
+              </label>
+            </section>
+
+            <section class="card focus-stats-card" aria-labelledby="focus-stats-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Aujourd'hui</p>
+                  <h2 id="focus-stats-title">Minutes de concentration</h2>
+                </div>
+                <span class="chip" id="focus-session-count">0 session</span>
+              </div>
+              <p class="focus-total" id="focus-today-total">0 min</p>
+              <p class="field-hint">Les phases de concentration terminées ou arrêtées sont comptées, pas les pauses.</p>
+              <div class="focus-category-stats" id="focus-category-stats"></div>
+              <div class="empty-state" id="focus-stats-empty">
+                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg></span>
+                <p class="empty-title">Aucune minute pour l'instant</p>
+                <p class="empty-note">Termine une phase de concentration pour remplir ce bilan.</p>
+              </div>
+            </section>
+
+            <section class="card parking-card" aria-labelledby="parking-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Parking</p>
+                  <h2 id="parking-title">Distractions mises de côté</h2>
+                </div>
+                <span class="chip" id="parking-count">0 idée</span>
+              </div>
+
+              <form class="parking-form" id="parking-form" novalidate>
+                <div class="form-field">
+                  <label for="parking-input">Une idée qui te distrait</label>
+                  <input id="parking-input" type="text" maxlength="200" autocomplete="off" placeholder="Ex. : vérifier mes messages">
+                </div>
+                <button class="btn btn--primary" type="submit">Garer l'idée</button>
+              </form>
+              <p class="form-error" id="parking-error" role="alert" hidden></p>
+
+              <div class="distraction-list" id="distraction-list"></div>
+              <div class="empty-state" id="distraction-empty">
+                <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+                <p class="empty-title">Rien dans le parking</p>
+                <p class="empty-note">Une idée qui te distrait ? Note-la ici pour la traiter plus tard, après ta session.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-roadmap" data-screen="roadmap" aria-labelledby="roadmap-title" hidden>
+          <header class="screen-header">
+            <div>
+              <p class="eyebrow">Le chemin vers le métier</p>
+              <h1 id="roadmap-title" tabindex="-1">Feuille de route IA</h1>
+              <p class="screen-subtitle">Les compétences à construire, une étape après l'autre.</p>
+            </div>
+          </header>
+          <div class="roadmap-layout">
+            <section class="card roadmap-overview" aria-labelledby="roadmap-progress-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Progression du parcours</p>
+                  <h2 id="roadmap-progress-title">Étapes franchies</h2>
+                </div>
+                <span class="chip" id="roadmap-progress-count">0 / 12</span>
+              </div>
+              <div class="progress-track" id="roadmap-progress" role="progressbar" aria-labelledby="roadmap-progress-title" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Aucune étape terminée">
+                <span class="progress-fill" id="roadmap-progress-fill"></span>
+              </div>
+              <p class="field-hint">Coche une étape quand elle est acquise. Tu peux toujours l'ajouter comme tâche pour la réviser.</p>
+            </section>
+
+            <div class="roadmap-list" id="roadmap-list"></div>
+
+            <div class="empty-state" id="roadmap-empty" hidden>
+              <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-roadmap"></use></svg></span>
+              <p class="empty-title">Ta feuille de route est vide</p>
+              <p class="empty-note">Les étapes de ton parcours apparaîtront ici.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="screen" id="screen-progress" data-screen="progress" aria-labelledby="progress-title" hidden>
+          <header class="screen-header">
+            <div>
+              <p class="eyebrow">Ce que tu construis</p>
+              <h1 id="progress-title" tabindex="-1">Progrès</h1>
+              <p class="screen-subtitle">Ta régularité compte plus que la perfection.</p>
+            </div>
+          </header>
+          <div class="progress-screen-grid">
+            <div class="progress-stat-grid">
+              <section class="card stat-card" aria-labelledby="stat-streak-title">
+                <p class="card-kicker" id="stat-streak-title">Série actuelle</p>
+                <p class="stat-value" id="stat-streak">0 jour</p>
+                <p class="stat-label">jours réussis consécutifs</p>
+              </section>
+              <section class="card stat-card" aria-labelledby="stat-focus-title">
+                <p class="card-kicker" id="stat-focus-title">Focus</p>
+                <p class="stat-value" id="stat-focus">0 min</p>
+                <p class="stat-label">7 derniers jours</p>
+              </section>
+              <section class="card stat-card" aria-labelledby="stat-rate-title">
+                <p class="card-kicker" id="stat-rate-title">Tâches terminées</p>
+                <p class="stat-value" id="stat-task-rate">0 %</p>
+                <p class="stat-label" id="stat-task-detail">7 derniers jours</p>
+              </section>
+              <section class="card stat-card" aria-labelledby="stat-missed-title">
+                <p class="card-kicker" id="stat-missed-title">Blocs manqués</p>
+                <p class="stat-value" id="stat-missed">0</p>
+                <p class="stat-label">7 derniers jours</p>
+              </section>
+            </div>
+
+            <section class="card week-card" aria-labelledby="week-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">La semaine</p>
+                  <h2 id="week-title">Les 7 derniers jours</h2>
+                </div>
+                <span class="chip" id="week-range"></span>
+              </div>
+              <div class="week-grid" id="week-grid"></div>
+              <p class="field-hint">Une journée est réussie avec au moins 1 priorité terminée et 80 % des blocs faits. Les jours de repos ne cassent pas la série. Les jours d'avant le suivi restent vides.</p>
+              <p class="tracking-note" id="progress-tracking-note"></p>
+            </section>
+
+            <div class="progress-secondary">
+              <section class="card reports-card" aria-labelledby="reports-title">
+                <div class="card-head">
+                  <div>
+                    <p class="card-kicker">Reports</p>
+                    <h2 id="reports-title">Pourquoi remettre à plus tard</h2>
+                  </div>
+                  <span class="chip" id="report-count">0 report</span>
+                </div>
+                <div class="report-top" id="report-most-frequent" hidden></div>
+                <div class="report-history" id="report-history"></div>
+                <div class="empty-state" id="report-empty">
+                  <span class="empty-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"></use></svg></span>
+                  <p class="empty-title">Aucun report enregistré</p>
+                  <p class="empty-note">Les raisons données quand tu reportes une tâche apparaîtront ici.</p>
+                </div>
+              </section>
+
+              <section class="card rest-card" aria-labelledby="rest-title">
+                <div class="card-head">
+                  <div>
+                    <p class="card-kicker">Récupération</p>
+                    <h2 id="rest-title">Jour de repos</h2>
+                  </div>
+                </div>
+                <div class="form-field">
+                  <label for="rest-day-select">Choisis ton jour</label>
+                  <select id="rest-day-select">
+                    <option value="1">Lundi</option>
+                    <option value="2">Mardi</option>
+                    <option value="3">Mercredi</option>
+                    <option value="4">Jeudi</option>
+                    <option value="5">Vendredi</option>
+                    <option value="6">Samedi</option>
+                    <option value="0">Dimanche</option>
+                  </select>
+                </div>
+                <p class="field-hint">Ce jour est neutralisé dans la série : il ne la casse pas et n'ajoute pas de jour réussi.</p>
+              </section>
+            </div>
+
+            <section class="card data-card" aria-labelledby="data-title">
+              <div class="card-head">
+                <div>
+                  <p class="card-kicker">Sauvegarde</p>
+                  <h2 id="data-title">Tes données</h2>
+                </div>
+                <span class="chip">.json</span>
+              </div>
+              <p class="export-copy">Exporte régulièrement un fichier de sauvegarde. L'import remplace toutes les données actuelles de l'application.</p>
+              <div class="form-actions">
+                <button class="btn btn--primary" id="data-export-button" type="button">Exporter mes données (.json)</button>
+                <button class="btn btn--soft" id="data-import-button" type="button">Importer une sauvegarde</button>
+                <input id="data-import-input" type="file" accept=".json,application/json" hidden>
+              </div>
+              <p class="field-hint">Garde le fichier en sécurité : il contient tes tâches, ton planning, ton focus, ta feuille de route et tes bilans.</p>
+            </section>
+          </div>
+        </section>
+      </main>
+
+      <footer class="app-footer">
+        <p class="save-indicator" id="save-indicator" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="save-status">Données chargées</span>
+        </p>
+        <p class="limit-note">
+          <svg class="icon" aria-hidden="true"><use href="#i-info"></use></svg>
+          <span>Les alertes ne fonctionnent que si cette application est ouverte.</span>
+        </p>
+      </footer>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Navigation mobile">
+    <a class="bottom-link" href="#aujourdhui" data-route="aujourdhui" data-nav aria-label="Aujourd'hui">
+      <svg class="icon" aria-hidden="true"><use href="#i-today"></use></svg>
+      <span aria-hidden="true">Auj.</span>
+    </a>
+    <a class="bottom-link" href="#planning" data-route="planning" data-nav aria-label="Emploi du temps">
+      <svg class="icon" aria-hidden="true"><use href="#i-schedule"></use></svg>
+      <span aria-hidden="true">Planning</span>
+    </a>
+    <a class="bottom-link" href="#focus" data-route="focus" data-nav aria-label="Focus">
+      <svg class="icon" aria-hidden="true"><use href="#i-focus"></use></svg>
+      <span aria-hidden="true">Focus</span>
+    </a>
+    <a class="bottom-link" href="#feuille-de-route" data-route="feuille-de-route" data-nav aria-label="Feuille de route">
+      <svg class="icon" aria-hidden="true"><use href="#i-roadmap"></use></svg>
+      <span aria-hidden="true">Route</span>
+    </a>
+    <a class="bottom-link" href="#progres" data-route="progres" data-nav aria-label="Progrès">
+      <svg class="icon" aria-hidden="true"><use href="#i-progress"></use></svg>
+      <span aria-hidden="true">Progrès</span>
+    </a>
+  </nav>
+
+  <div class="strict-alert" id="strict-alert" role="alertdialog" aria-modal="true" aria-labelledby="strict-alert-title" aria-describedby="strict-alert-copy" hidden>
+    <div class="strict-alert-card">
+      <p class="overlay-kicker">Mode strict</p>
+      <h2 id="strict-alert-title">Ce bloc a commencé.</h2>
+      <p class="strict-alert-copy" id="strict-alert-copy">Tu n'as pas encore cliqué sur « Je commence ».</p>
+      <div class="strict-alert-block">
+        <strong id="strict-alert-subject"></strong>
+        <span id="strict-alert-time"></span>
+      </div>
+      <p class="strict-alert-elapsed" id="strict-alert-elapsed"></p>
+      <div class="form-actions">
+        <button class="btn btn--primary" id="strict-alert-start" type="button">Je commence</button>
+        <button class="btn btn--soft" id="strict-alert-excuse" type="button">Imprévu</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="focus-overlay" id="focus-overlay" role="dialog" aria-modal="true" aria-labelledby="focus-overlay-title" hidden>
+    <div class="focus-overlay-inner">
+      <header class="focus-overlay-head">
+        <div>
+          <p class="overlay-kicker">Cap Ingénieur IA</p>
+          <h2 id="focus-overlay-title">Concentration</h2>
+        </div>
+        <button class="btn btn--soft btn--small" id="focus-overlay-close" type="button">Quitter l'écran</button>
+      </header>
+
+      <main class="focus-overlay-main">
+        <span class="status-badge" id="overlay-phase">Concentration</span>
+        <h3 class="overlay-task" id="overlay-task"></h3>
+        <p class="overlay-meta">
+          <span class="category-chip" id="overlay-category"></span>
+          <span id="overlay-duration"></span>
+        </p>
+        <p class="overlay-first" id="overlay-first"></p>
+        <div class="overlay-time" id="overlay-time">25:00</div>
+        <div class="overlay-progress" aria-hidden="true"><span id="overlay-progress-fill"></span></div>
+        <p class="overlay-status" id="overlay-status">La session va commencer.</p>
+        <div class="overlay-actions" id="overlay-actions"></div>
+
+        <div class="overlay-parking">
+          <form class="overlay-parking-form" id="overlay-parking-form" novalidate>
+            <label class="sr-only" for="overlay-parking-input">Idée qui te distrait</label>
+            <input id="overlay-parking-input" type="text" maxlength="200" autocomplete="off" placeholder="Une idée qui te distrait ?">
+            <button class="btn btn--soft btn--small" type="submit">Garer</button>
+          </form>
+          <p class="overlay-parking-count" id="overlay-parking-count">0 idée garée pour plus tard</p>
+        </div>
+
+        <p class="overlay-note">Ta session reste active si tu quittes cet écran.</p>
+      </main>
+
+      <p class="sr-only" id="overlay-live" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+
+  <template id="task-row-template">
+    <article class="task" data-task-id="">
+      <button class="task-check" type="button" data-action="toggle" aria-label="Marquer la tâche comme terminée" aria-pressed="false">
+        <span class="task-check-box">
+          <svg class="icon check-icon" aria-hidden="true"><use href="#i-check"></use></svg>
+        </span>
+      </button>
+      <div class="task-main">
+        <div class="task-heading">
+          <h3 class="task-title"></h3>
+          <span class="task-priority-badge" hidden>Priorité</span>
+          <span class="task-report-badge" hidden></span>
+        </div>
+        <div class="task-meta">
+          <span class="category-chip"></span>
+          <span class="task-duration"></span>
+          <span class="task-completed" hidden></span>
+        </div>
+        <p class="task-first-action"><span class="task-first-label">Première action :</span> <span class="task-first-text"></span></p>
+      </div>
+      <div class="task-actions">
+        <button class="btn btn--soft btn--tiny task-juste5" type="button" data-action="juste5" aria-label="Juste 5 minutes sur cette tâche">Juste 5 minutes</button>
+        <button class="icon-button icon-button--small task-priority" type="button" data-action="priority" aria-label="Marquer comme priorité" aria-pressed="false">
+          <svg class="icon" aria-hidden="true"><use href="#i-star"></use></svg>
+        </button>
+        <button class="icon-button icon-button--small" type="button" data-action="edit" aria-label="Modifier la tâche">
+          <svg class="icon" aria-hidden="true"><use href="#i-edit"></use></svg>
+        </button>
+        <button class="btn btn--soft btn--tiny task-report-button" type="button" data-action="report" aria-label="Reporter la tâche avec une raison" hidden>Reporter</button>
+        <button class="icon-button icon-button--small icon-button--danger" type="button" data-action="delete" aria-label="Supprimer la tâche">
+          <svg class="icon" aria-hidden="true"><use href="#i-trash"></use></svg>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-today" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+        <path d="M8 3v4M16 3v4M3 10h18"></path>
+        <path d="m8.5 15 2.2 2.2L15.5 13"></path>
+      </symbol>
+      <symbol id="i-schedule" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="16" rx="3"></rect>
+        <path d="M8 3v4M16 3v4M3 10h18"></path>
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path>
+      </symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24">
+        <circle cx="12" cy="13" r="8"></circle>
+        <path d="M12 9v4l2.6 1.6M9 2h6M12 2v3"></path>
+      </symbol>
+      <symbol id="i-roadmap" viewBox="0 0 24 24">
+        <path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20V6.5Z"></path>
+        <path d="M9 4v13.5M15 6.5V20"></path>
+      </symbol>
+      <symbol id="i-progress" viewBox="0 0 24 24">
+        <path d="M3 20h18"></path>
+        <path d="M6 20v-6M11 20V9M16 20v-4M21 20V5"></path>
+      </symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"></path>
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5 8.5 8.5 0 1 0 20.5 14.5Z"></path>
+      </symbol>
+      <symbol id="i-target" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8"></circle>
+        <circle cx="12" cy="12" r="3.5"></circle>
+        <circle cx="12" cy="12" r="0.8" fill="currentColor" stroke="none"></circle>
+      </symbol>
+      <symbol id="i-list" viewBox="0 0 24 24">
+        <path d="M9 6h11M9 12h11M9 18h11"></path>
+        <path d="M4 6h.01M4 12h.01M4 18h.01"></path>
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <path d="m5 12 4.5 4.5L19 7"></path>
+      </symbol>
+      <symbol id="i-star" viewBox="0 0 24 24">
+        <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"></path>
+      </symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"></path>
+      </symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24">
+        <path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path>
+        <path d="M10 11v5M14 11v5"></path>
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path d="M12 3 5 6v5c0 4.2 2.8 7.8 7 10 4.2-2.2 7-5.8 7-10V6l-7-3Z"></path>
+        <path d="m9 12 2 2 4-4"></path>
+      </symbol>
+      <symbol id="i-warning" viewBox="0 0 24 24">
+        <path d="M10.3 4.8 2.6 18a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.8a2 2 0 0 0-3.4 0Z"></path>
+        <path d="M12 9v4M12 17h.01"></path>
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path d="M12 3v12"></path>
+        <path d="m7 10 5 5 5-5"></path>
+        <path d="M5 21h14"></path>
+      </symbol>
+      <symbol id="i-info" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 11v5M12 8h.01"></path>
+      </symbol>
+    </defs>
+  </svg>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
